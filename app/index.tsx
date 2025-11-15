@@ -14,13 +14,17 @@ import {
   getAllBooks,
   insertBook,
   updateBookStatus,
+  updateBook,
 } from "../db";
 import { Book } from "../types/Types";
 import AddBookModal from "../components/AddBookModal";
+import EditBookModal from "../components/EditBookModal";
 
 export default function Index() {
   const [books, setBooks] = useState<Book[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
 
   const load = async () => {
     const data = await getAllBooks();
@@ -43,6 +47,17 @@ export default function Index() {
     load();
   };
 
+   const handleEdit = async (
+    id: number,
+    title: string,
+    author?: string,
+    status?: Book["status"]
+  ) => {
+    await updateBook(id, title, author, status);
+    load();
+  };
+
+
   useEffect(() => {
     initDB().then(async () => {
       await seedBooks();
@@ -61,11 +76,22 @@ export default function Index() {
         onClose={() => setModalVisible(false)}
         onAdd={handleAdd}
       />
+
+      <EditBookModal
+        visible={editModalVisible}
+        book={selectedBook}
+        onClose={() => setEditModalVisible(false)}
+        onSave={handleEdit}
+      />
+
       <FlatList
         data={books}
         keyExtractor={(i) => i.id.toString()}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => cycle(item)} style={styles.item}>
+          <TouchableOpacity onPress={() => cycle(item)} style={styles.item} onLongPress={() => {
+              setSelectedBook(item);
+              setEditModalVisible(true);
+            }}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.meta}>{item.author ?? "Unknown"}</Text>
             <Text
