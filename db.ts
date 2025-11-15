@@ -30,6 +30,10 @@ export const insertBook = async (title: string, author?: string, status: Book['s
   );
 };
 
+export const updateBookStatus = async (id:number, status: Book['status']) => {
+  await db.runAsync('UPDATE books SET status=? WHERE id=?', [status, id]);
+};
+
 export const seedBooks = async () => {
   const rows = await getAllBooks();
   if (rows.length === 0) {
@@ -38,3 +42,4 @@ export const seedBooks = async () => {
     await insertBook('The Pragmatic Programmer', 'Andrew Hunt');
   }
 };
+

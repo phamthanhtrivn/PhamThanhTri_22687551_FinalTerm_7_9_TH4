@@ -1,7 +1,20 @@
 // src/screens/Index.tsx
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, StyleSheet, Button } from "react-native";
-import { initDB, seedBooks, getAllBooks, insertBook } from "../db";
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  Button,
+  TouchableOpacity,
+} from "react-native";
+import {
+  initDB,
+  seedBooks,
+  getAllBooks,
+  insertBook,
+  updateBookStatus,
+} from "../db";
 import { Book } from "../types/Types";
 import AddBookModal from "../components/AddBookModal";
 
@@ -16,6 +29,17 @@ export default function Index() {
 
   const handleAdd = async (title: string, author?: string) => {
     await insertBook(title, author);
+    load();
+  };
+
+  const cycle = async (item: Book) => {
+    const next =
+      item.status === "planning"
+        ? "reading"
+        : item.status === "reading"
+        ? "done"
+        : "planning";
+    await updateBookStatus(item.id, next);
     load();
   };
 
@@ -41,11 +65,19 @@ export default function Index() {
         data={books}
         keyExtractor={(i) => i.id.toString()}
         renderItem={({ item }) => (
-          <View style={styles.item}>
+          <TouchableOpacity onPress={() => cycle(item)} style={styles.item}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.meta}>{item.author ?? "Unknown"}</Text>
-            <Text style={styles.status}>{item.status}</Text>
-          </View>
+            <Text
+              style={[
+                styles.status,
+                item.status === "reading" && styles.reading,
+                item.status === "done" && styles.done,
+              ]}
+            >
+              {item.status}
+            </Text>
+          </TouchableOpacity>
         )}
       />
     </View>
@@ -64,4 +96,15 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: "600" },
   meta: { fontSize: 13, color: "#666" },
   status: { marginTop: 6, fontSize: 12, color: "#333" },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    fontSize: 12,
+    color: "#fff",
+    overflow: "hidden",
+  },
+  reading: { backgroundColor: "#fb8c00" },
+  done: { backgroundColor: "#43a047" },
+  planning: { backgroundColor: "#6c6cff" },
 });
