@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // src/screens/Index.tsx
 import React, { useEffect, useMemo, useCallback, useState } from "react";
 import {
@@ -18,6 +19,7 @@ import {
   updateBookStatus,
   updateBook,
   deleteBook,
+  importBooksFromAPI,
 } from "../db";
 import { Book } from "../types/Types";
 import AddBookModal from "../components/AddBookModal";
@@ -62,7 +64,12 @@ export default function Index() {
   );
 
   const handleEdit = useCallback(
-    async (id: number, title: string, author?: string, status?: Book["status"]) => {
+    async (
+      id: number,
+      title: string,
+      author?: string,
+      status?: Book["status"]
+    ) => {
       await updateBook(id, title, author, status);
       load();
     },
@@ -71,7 +78,9 @@ export default function Index() {
 
   const filteredBooks = useMemo(() => {
     return books
-      .filter((b) => (filterStatus === "all" ? true : b.status === filterStatus))
+      .filter((b) =>
+        filterStatus === "all" ? true : b.status === filterStatus
+      )
       .filter((b) => b.title.toLowerCase().includes(search.toLowerCase()));
   }, [books, search, filterStatus]);
 
@@ -121,10 +130,7 @@ export default function Index() {
         {tabs.map((tab) => (
           <TouchableOpacity
             key={tab.value}
-            style={[
-              styles.tab,
-              filterStatus === tab.value && styles.tabActive,
-            ]}
+            style={[styles.tab, filterStatus === tab.value && styles.tabActive]}
             onPress={() => setFilterStatus(tab.value)}
           >
             <Text
@@ -184,6 +190,19 @@ export default function Index() {
             />
           </TouchableOpacity>
         )}
+      />
+      <Button
+        title="Import từ API"
+        onPress={async () => {
+          try {
+            await importBooksFromAPI(
+              "https://my-json-server.typicode.com/dmitrijt9/book-api-mock/books"
+            );
+            await load();
+          } catch (e) {
+            Alert.alert("Lỗi", "Không thể import");
+          }
+        }}
       />
     </View>
   );

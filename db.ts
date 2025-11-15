@@ -65,3 +65,17 @@ export const seedBooks = async () => {
 export const deleteBook = async (id:number) => {
   await db.runAsync('DELETE FROM books WHERE id=?', [id]);
 };
+
+export const importBooksFromAPI = async (apiUrl:string) => {
+  const res = await fetch(apiUrl);
+  if (!res.ok) throw new Error('Fetch failed');
+  const data: { title?:string, author_id?:string }[] = await res.json();
+  const existing = await getAllBooks();
+  const existingTitles = new Set(existing.map(b => b.title.toLowerCase()));
+
+  for (const it of data) {
+    if (!it.title) continue;
+    if (existingTitles.has(it.title.toLowerCase())) continue;
+    await insertBook(it.title, it.author_id ?? undefined);
+  }
+};
