@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Button,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import {
   initDB,
@@ -15,6 +16,7 @@ import {
   insertBook,
   updateBookStatus,
   updateBook,
+  deleteBook,
 } from "../db";
 import { Book } from "../types/Types";
 import AddBookModal from "../components/AddBookModal";
@@ -47,7 +49,7 @@ export default function Index() {
     load();
   };
 
-   const handleEdit = async (
+  const handleEdit = async (
     id: number,
     title: string,
     author?: string,
@@ -56,7 +58,6 @@ export default function Index() {
     await updateBook(id, title, author, status);
     load();
   };
-
 
   useEffect(() => {
     initDB().then(async () => {
@@ -88,10 +89,14 @@ export default function Index() {
         data={books}
         keyExtractor={(i) => i.id.toString()}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => cycle(item)} style={styles.item} onLongPress={() => {
+          <TouchableOpacity
+            onPress={() => cycle(item)}
+            style={styles.item}
+            onLongPress={() => {
               setSelectedBook(item);
               setEditModalVisible(true);
-            }}>
+            }}
+          >
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.meta}>{item.author ?? "Unknown"}</Text>
             <Text
@@ -103,6 +108,22 @@ export default function Index() {
             >
               {item.status}
             </Text>
+            <Button
+              title="Xóa"
+              color="#ff5252"
+              onPress={() =>
+                Alert.alert("Xác nhận", "Bạn có chắc muốn xóa?", [
+                  { text: "Hủy", style: "cancel" },
+                  {
+                    text: "Xóa",
+                    onPress: async () => {
+                      await deleteBook(item.id);
+                      load();
+                    },
+                  },
+                ])
+              }
+            />
           </TouchableOpacity>
         )}
       />

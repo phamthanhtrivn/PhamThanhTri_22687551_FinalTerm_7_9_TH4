@@ -61,3 +61,7 @@ export const seedBooks = async () => {
     await insertBook("The Pragmatic Programmer", "Andrew Hunt");
   }
 };
+
+export const deleteBook = async (id:number) => {
+  await db.runAsync('DELETE FROM books WHERE id=?', [id]);
+};
