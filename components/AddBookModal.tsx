@@ -5,7 +5,7 @@ import {
   View,
   Text,
   TextInput,
-  Button,
+  TouchableOpacity,
   StyleSheet,
   Alert,
 } from "react-native";
@@ -33,31 +33,30 @@ export default function AddBookModal({ visible, onClose, onAdd }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <View style={s.overlay}>
-        <View style={s.box}>
-          <Text style={s.header}>Thêm sách</Text>
+      <View style={styles.overlay}>
+        <View style={styles.box}>
+          <Text style={styles.header}>Thêm sách</Text>
           <TextInput
-            style={s.input}
+            style={styles.input}
             placeholder="Tiêu đề *"
             value={title}
             onChangeText={setTitle}
+            placeholderTextColor="#999"
           />
           <TextInput
-            style={s.input}
+            style={styles.input}
             placeholder="Tác giả"
             value={author}
             onChangeText={setAuthor}
+            placeholderTextColor="#999"
           />
-          <View style={s.row}>
-            <Button
-              title="Hủy"
-              onPress={() => {
-                setTitle("");
-                setAuthor("");
-                onClose();
-              }}
-            />
-            <Button title="Lưu" onPress={handleAdd} color="#1e88e5" />
+          <View style={styles.row}>
+            <TouchableOpacity style={styles.btnCancel} onPress={onClose}>
+              <Text style={styles.btnText}>Hủy</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.btnSave} onPress={handleAdd}>
+              <Text style={styles.btnTextWhite}>Lưu</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -65,21 +64,48 @@ export default function AddBookModal({ visible, onClose, onAdd }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
     justifyContent: "center",
     alignItems: "center",
   },
-  box: { width: "90%", backgroundColor: "#fff", padding: 18, borderRadius: 12 },
-  header: { fontSize: 18, fontWeight: "700", marginBottom: 10 },
+  box: {
+    width: "90%",
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  header: { fontSize: 20, fontWeight: "700", marginBottom: 16, color: "#1e1e2f" },
   input: {
     borderWidth: 1,
-    borderColor: "#e6e6e6",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 10,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+    fontSize: 15,
+    backgroundColor: "#f7f8fb",
   },
-  row: { flexDirection: "row", justifyContent: "space-between" },
+  row: { flexDirection: "row", justifyContent: "flex-end", marginTop: 8 },
+  btnCancel: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    backgroundColor: "#eee",
+    borderRadius: 10,
+    marginRight: 12,
+  },
+  btnSave: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    backgroundColor: "#1e88e5",
+    borderRadius: 10,
+  },
+  btnText: { color: "#333", fontWeight: "600" },
+  btnTextWhite: { color: "#fff", fontWeight: "700" },
 });

@@ -6,7 +6,7 @@ import {
   View,
   Text,
   TextInput,
-  Button,
+  TouchableOpacity,
   StyleSheet,
   Alert,
 } from "react-native";
@@ -24,12 +24,7 @@ type Props = {
   ) => void;
 };
 
-export default function EditBookModal({
-  visible,
-  book,
-  onClose,
-  onSave,
-}: Props) {
+export default function EditBookModal({ visible, book, onClose, onSave }: Props) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [status, setStatus] = useState<Book["status"]>("planning");
@@ -55,31 +50,42 @@ export default function EditBookModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <View style={s.overlay}>
-        <View style={s.box}>
-          <Text style={s.header}>Chỉnh sửa sách</Text>
-          <TextInput style={s.input} value={title} onChangeText={setTitle} />
+      <View style={styles.overlay}>
+        <View style={styles.box}>
+          <Text style={styles.header}>Chỉnh sửa sách</Text>
           <TextInput
-            style={s.input}
+            style={styles.input}
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Tiêu đề"
+            placeholderTextColor="#999"
+          />
+          <TextInput
+            style={styles.input}
             value={author}
             onChangeText={setAuthor}
             placeholder="Tác giả"
+            placeholderTextColor="#999"
           />
-          {/* Simple picker — if Picker not available, use react-native-picker-select */}
-          <View style={{ marginBottom: 12 }}>
-            <Text style={{ marginBottom: 6 }}>Trạng thái</Text>
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ marginBottom: 6, fontWeight: "600", color: "#1e1e2f" }}>Trạng thái</Text>
             <Picker
               selectedValue={status}
               onValueChange={(v) => setStatus(v as Book["status"])}
+              style={{ backgroundColor: "#f7f8fb", borderRadius: 10 }}
             >
               <Picker.Item label="Planning" value="planning" />
               <Picker.Item label="Reading" value="reading" />
               <Picker.Item label="Done" value="done" />
             </Picker>
           </View>
-          <View style={s.row}>
-            <Button title="Hủy" onPress={onClose} />
-            <Button title="Lưu" onPress={handleSave} color="#1e88e5" />
+          <View style={styles.row}>
+            <TouchableOpacity style={styles.btnCancel} onPress={onClose}>
+              <Text style={styles.btnText}>Hủy</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.btnSave} onPress={handleSave}>
+              <Text style={styles.btnTextWhite}>Lưu</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -87,21 +93,48 @@ export default function EditBookModal({
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
     justifyContent: "center",
     alignItems: "center",
   },
-  box: { width: "92%", backgroundColor: "#fff", padding: 16, borderRadius: 12 },
-  header: { fontSize: 18, fontWeight: "700", marginBottom: 8 },
+  box: {
+    width: "92%",
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  header: { fontSize: 20, fontWeight: "700", marginBottom: 16, color: "#1e1e2f" },
   input: {
     borderWidth: 1,
-    borderColor: "#eee",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+    fontSize: 15,
+    backgroundColor: "#f7f8fb",
   },
-  row: { flexDirection: "row", justifyContent: "space-between" },
+  row: { flexDirection: "row", justifyContent: "flex-end", marginTop: 8 },
+  btnCancel: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    backgroundColor: "#eee",
+    borderRadius: 10,
+    marginRight: 12,
+  },
+  btnSave: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    backgroundColor: "#1e88e5",
+    borderRadius: 10,
+  },
+  btnText: { color: "#333", fontWeight: "600" },
+  btnTextWhite: { color: "#fff", fontWeight: "700" },
 });
